@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Intranet · Sysmanager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue-900:#1e3a6e;--blue-800:#1e40af;--blue-600:#2563eb;--blue-500:#3b82f6;
+  --blue-400:#60a5fa;--blue-100:#dbeafe;--teal:#0891b2;
+  --bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--light:#f8fafc;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.nav-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:0 24px;height:60px}
+.nav-logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nav-logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue-800),var(--blue-500));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+.nav-logo-text{font-weight:700;font-size:15px;color:var(--blue-900)}
+.nav-logo-sub{font-size:10px;color:var(--muted);font-weight:400;line-height:1}
+.nav-links{display:flex;gap:2px;flex:1;overflow:auto}
+.nav-link{padding:6px 11px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer;transition:.15s}
+.nav-link:hover,.nav-link.active{background:var(--blue-100);color:var(--blue-800)}
+.nav-search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:6px 12px;min-width:180px}
+.nav-search input{border:none;background:transparent;outline:none;font-size:13px;color:var(--text);width:100%}
+.nav-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue-800),var(--teal));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+
+/* EDIT MODE TOGGLE */
+.edit-toggle{padding:6px 14px;border-radius:9px;border:1.5px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;background:#fff;color:var(--muted);display:flex;align-items:center;gap:5px}
+.edit-toggle:hover{border-color:var(--blue-400);color:var(--blue-800)}
+.edit-toggle.active{background:var(--blue-800);color:#fff;border-color:var(--blue-800)}
+.save-badge{display:none;font-size:11px;color:var(--teal);font-weight:600;animation:fadeInOut 2s forwards}
+@keyframes fadeInOut{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
+
+/* EDIT MODE GLOBAL STYLES */
+body.edit-mode [contenteditable]{outline:none;border-bottom:1.5px dashed var(--blue-400);cursor:text;min-width:20px;display:inline-block}
+body.edit-mode [contenteditable]:focus{background:var(--blue-100);border-radius:4px;border-bottom-color:var(--blue-800);padding:0 2px}
+body.edit-mode .edit-btn{display:inline-flex !important}
+body.edit-mode .add-btn{display:flex !important}
+body.edit-mode .item-actions{display:flex !important}
+.edit-btn{display:none !important;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;border:none;cursor:pointer;transition:.1s}
+.btn-edit{background:#e0f2fe;color:#0369a1}
+.btn-edit:hover{background:#bae6fd}
+.btn-del{background:#fee2e2;color:#b91c1c}
+.btn-del:hover{background:#fecaca}
+.add-btn{display:none !important;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:8px 14px;border-radius:10px;border:1.5px dashed var(--blue-400);color:var(--blue-600);background:transparent;cursor:pointer;transition:.15s;margin-top:8px;width:100%;justify-content:center}
+.add-btn:hover{background:var(--blue-100)}
+.item-actions{display:none !important;gap:4px;margin-left:auto;flex-shrink:0}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--blue-900) 0%,var(--blue-800) 55%,var(--teal) 100%);color:#fff;padding:36px 24px}
+.hero-inner{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
+.hero-greeting{font-size:13px;opacity:.7;margin-bottom:4px}
+.hero-title{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+.hero-date{font-size:12px;opacity:.6}
+.hero-stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat-card{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 20px;text-align:center;min-width:110px;backdrop-filter:blur(8px);position:relative}
+.stat-num{font-size:26px;font-weight:800;line-height:1}
+.stat-lbl{font-size:11px;opacity:.75;margin-top:3px}
+body.edit-mode .stat-card{border-color:rgba(255,255,255,.4)}
+
+/* LAYOUT */
+.section{max-width:1400px;margin:0 auto;padding:28px 24px 0}
+.section-title{font-size:18px;font-weight:700;color:var(--blue-900);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:4px;height:20px;background:var(--blue-600);border-radius:2px;display:inline-block}
+.grid-main{display:grid;grid-template-columns:1fr 340px;gap:20px;max-width:1400px;margin:0 auto;padding:24px 24px 0}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title{font-weight:700;font-size:14px;color:var(--blue-900)}
+.card-body{padding:14px 20px}
+.card-link{font-size:12px;color:var(--blue-600);font-weight:500;cursor:pointer;white-space:nowrap}
+.card-link:hover{text-decoration:underline}
+
+/* SYSTEMS */
+.systems-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px;padding:14px 16px}
+.sys-item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:12px;cursor:pointer;transition:.15s;text-align:center;position:relative}
+.sys-item:hover{background:var(--blue-100)}
+.sys-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sys-name{font-size:11px;font-weight:500;color:var(--muted);line-height:1.2}
+body.edit-mode .sys-item .item-actions{position:absolute;top:4px;right:4px}
+
+/* POSTS */
+.post-item{border-bottom:1px solid var(--border);padding:12px 0;cursor:pointer;position:relative}
+.post-item:last-child{border-bottom:none}
+.post-item:hover{background:var(--light);margin:0 -20px;padding:12px 20px}
+.post-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:100px;margin-bottom:5px}
+.post-title{font-weight:600;font-size:14px;margin-bottom:3px}
+.post-excerpt{font-size:12px;color:var(--muted);line-height:1.5}
+.post-meta{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:11px;color:var(--muted)}
+.post-pinned{background:linear-gradient(135deg,var(--blue-100),#e0f2fe);border:1px solid var(--blue-400);border-radius:14px;padding:16px;margin-bottom:14px;position:relative}
+.post-pinned .post-title{font-size:15px;color:var(--blue-900)}
+body.edit-mode .post-item .item-actions,.body.edit-mode .post-pinned .item-actions{position:absolute;top:8px;right:8px}
+
+/* SIDEBAR */
+.birthday-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);position:relative}
+.birthday-item:last-child{border-bottom:none}
+.birthday-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.birthday-name{font-weight:600;font-size:13px}
+.birthday-dept{font-size:11px;color:var(--muted)}
+.event-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);position:relative}
+.event-item:last-child{border-bottom:none}
+.event-date{background:var(--blue-600);color:#fff;border-radius:8px;padding:4px 8px;text-align:center;font-size:10px;font-weight:700;min-width:36px;flex-shrink:0;line-height:1.4}
+.event-text{font-size:12px;font-weight:500}
+.event-dept{font-size:11px;color:var(--muted)}
+
+/* DEPARTMENTS */
+.dept-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:14px 16px 0;border-bottom:1px solid var(--border)}
+.dept-tab{padding:7px 14px;border-radius:8px 8px 0 0;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);border:1px solid transparent;border-bottom:none;transition:.15s;position:relative;bottom:-1px}
+.dept-tab.active{background:#fff;border-color:var(--border);color:var(--blue-800);font-weight:700}
+.dept-tab:hover:not(.active){background:var(--blue-100);color:var(--blue-800)}
+.dept-panel{display:none;padding:18px}
+.dept-panel.active{display:block}
+.dept-panel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:16px}
+.sub-area-card{background:var(--light);border:1px solid var(--border);border-radius:12px;padding:14px;position:relative}
+.sub-area-title{font-weight:700;font-size:13px;color:var(--blue-900);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.sub-area-desc{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.6}
+.sub-area-links{display:flex;flex-direction:column;gap:3px}
+.sub-link-item{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.sub-link{font-size:12px;color:var(--blue-600);cursor:pointer}
+.sub-link:hover{text-decoration:underline}
+.dept-contact{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--blue-100);border-radius:10px;margin-bottom:12px}
+.dept-contact-avatar{width:36px;height:36px;border-radius:50%;background:var(--blue-600);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+body.edit-mode .sub-area-card .item-actions{position:absolute;top:8px;right:8px}
+
+/* VAGAS */
+.vagas-frame{width:100%;height:580px;border:none;border-radius:0 0 12px 12px}
+
+/* RECURSOS */
+.recursos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.org-placeholder{background:var(--light);border:2px dashed var(--border);border-radius:12px;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);cursor:pointer;transition:.15s}
+.org-placeholder:hover{border-color:var(--blue-400)}
+.politica-item,.sistema-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--light);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:.15s;position:relative}
+.politica-item:hover,.sistema-item:hover{border-color:var(--blue-400)}
+.sistema-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:100px;background:var(--blue-100);color:var(--blue-800);flex-shrink:0}
+.sistema-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+body.edit-mode .politica-item .item-actions,body.edit-mode .sistema-item .item-actions{position:absolute;right:8px}
+
+/* BADGES */
+.b-blue{background:#dbeafe;color:#1e40af}.b-green{background:#d1fae5;color:#065f46}
+.b-amber{background:#fef3c7;color:#92400e}.b-red{background:#fee2e2;color:#991b1b}
+.b-purple{background:#ede9fe;color:#5b21b6}.b-teal{background:#cffafe;color:#164e63}
+.b-gray{background:#f1f5f9;color:#475569}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:20px;width:100%;max-width:500px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;display:flex;flex-direction:column}
+.modal-head{background:linear-gradient(135deg,var(--blue-800),var(--blue-600));padding:18px 24px;color:#fff;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.modal-head h3{font-size:15px;font-weight:700}
+.modal-close{background:rgba(255,255,255,.2);border:none;border-radius:8px;color:#fff;width:28px;height:28px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;outline:none;font-family:inherit;transition:.15s;background:#fff;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue-500)}
+.field textarea{resize:vertical;min-height:70px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0}
+.btn-primary{background:linear-gradient(135deg,var(--blue-800),var(--blue-500));color:#fff;border:none;border-radius:10px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-secondary{background:var(--bg);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-danger{background:#fee2e2;color:#b91c1c;border:none;border-radius:10px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer}
+
+/* FOOTER */
+.footer{background:var(--blue-900);color:rgba(255,255,255,.7);text-align:center;padding:20px;font-size:12px;margin-top:48px}
+.footer strong{color:#fff}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:500;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media(max-width:900px){
+  .grid-main{grid-template-columns:1fr}
+  .recursos-grid{grid-template-columns:1fr}
+  .hero-inner{grid-template-columns:1fr}
+  .hero-stats{display:none}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-mark">SM</div>
+      <div><div class="nav-logo-text">Sysmanager</div><div class="nav-logo-sub">Portal Colaborador</div></div>
+    </div>
+    <div class="nav-links">
+      <span class="nav-link active" onclick="goTo('inicio')">🏠 Início</span>
+      <span class="nav-link" onclick="goTo('comunicados')">📢 Comunicados</span>
+      <span class="nav-link" onclick="goTo('departamentos')">🏢 Departamentos</span>
+      <span class="nav-link" onclick="goTo('sistemas')">⚙️ Sistemas</span>
+      <span class="nav-link" onclick="goTo('vagas')">💼 Vagas</span>
+      <span class="nav-link" onclick="goTo('recursos')">📁 Recursos</span>
+    </div>
+    <div class="nav-search">
+      <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Buscar..." id="search-input" oninput="doSearch(this.value)"/>
+    </div>
+    <div class="nav-right">
+      <button class="edit-toggle" id="edit-toggle" onclick="toggleEditMode()">✏️ Editar</button>
+      <span class="save-badge" id="save-badge">✅ Salvo</span>
+      <div class="nav-avatar" title="Usuário">EF</div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-greeting">Bem-vindo ao Portal do Colaborador</div>
+      <div class="hero-title">Sysmanager Intranet</div>
+      <div class="hero-date" id="hero-date"></div>
+    </div>
+    <div class="hero-stats" id="hero-stats"></div>
+  </div>
+</section>
+
+<!-- SISTEMAS RÁPIDOS -->
+<div class="section" id="sistemas">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">⚡ Acesso Rápido — Sistemas</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="card-link" onclick="goTo('todos-sistemas')">Ver todos →</span>
+        <button class="edit-btn btn-edit" onclick="openAddSystem('quick')">+ Adicionar</button>
+      </div>
+    </div>
+    <div class="systems-grid" id="quick-systems"></div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="grid-main" id="comunicados">
+  <!-- POSTS -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📢 Comunicados e Notícias</span>
+        <button onclick="openAddPost()" style="background:var(--blue-600);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer">+ Publicar</button>
+      </div>
+      <div class="card-body" id="posts-container"></div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🎂 Aniversariantes de Empresa</span>
+        <button class="edit-btn btn-edit" onclick="openAddBirthday()">+ Adicionar</button>
+      </div>
+      <div class="card-body" id="birthdays-container"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📅 Próximos Eventos</span>
+        <button class="edit-btn btn-edit" onclick="openAddEvent()">+ Adicionar</button>
+      </div>
+      <div class="card-body" id="events-container"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔗 Links Úteis</span></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:6px">
+        <a class="sistema-item" href="https://sysmanager.com.br" target="_blank"><div class="sistema-icon" style="background:#dbeafe">🌐</div><span style="font-size:13px;font-weight:500">Site Sysmanager</span></a>
+        <a class="sistema-item" href="https://sysmanager.com.br/vagas" target="_blank"><div class="sistema-icon" style="background:#d1fae5">💼</div><span style="font-size:13px;font-weight:500">Vagas Abertas</span></a>
+        <div class="sistema-item" onclick="goTo('recursos')"><div class="sistema-icon" style="background:#ede9fe">📁</div><span style="font-size:13px;font-weight:500">Políticas e Processos</span></div>
+        <div class="sistema-item" onclick="goTo('departamentos')"><div class="sistema-icon" style="background:#fef3c7">🏢</div><span style="font-size:13px;font-weight:500">Minha Área</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEPARTAMENTOS -->
+<div class="section" id="departamentos" style="padding-bottom:0">
+  <div class="section-title">🏢 Áreas da Empresa</div>
+  <div class="card" style="overflow:visible">
+    <div class="dept-tabs" id="dept-tabs"></div>
+    <div id="dept-panels"></div>
+  </div>
+</div>
+
+<!-- VAGAS -->
+<div class="section" id="vagas" style="padding-top:28px">
+  <div class="section-title">💼 Vagas Abertas</div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Oportunidades Disponíveis</span>
+      <a href="https://sysmanager.com.br/vagas" target="_blank" class="card-link">Abrir em nova aba →</a>
+    </div>
+    <iframe src="https://sysmanager.com.br/vagas" class="vagas-frame" title="Vagas Sysmanager" loading="lazy" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+  </div>
+</div>
+
+<!-- RECURSOS -->
+<div class="section" id="recursos" style="padding-top:28px;padding-bottom:48px">
+  <div class="section-title">📁 Recursos Institucionais</div>
+  <div class="recursos-grid">
+    <!-- ORGANOGRAMA -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🌐 Organograma</span><span class="card-link" onclick="document.getElementById('org-upload').click()">Atualizar →</span></div>
+      <div class="card-body">
+        <input type="file" id="org-upload" accept="image/*,.pdf" style="display:none" onchange="loadOrg(this)"/>
+        <div id="org-container">
+          <div class="org-placeholder" onclick="document.getElementById('org-upload').click()">
+            <svg width="38" height="38" fill="none" viewBox="0 0 24 24" stroke="#94a3b8" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+            <div style="font-weight:600;font-size:13px">Inserir Organograma</div>
+            <div style="font-size:11px">Clique para upload de imagem ou PDF</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- POLÍTICAS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📋 Processos & Políticas</span>
+        <button class="edit-btn btn-edit" onclick="openAddPolicy()">+ Adicionar</button>
+      </div>
+      <div class="card-body" id="policies-container"></div>
+    </div>
+    <!-- SISTEMAS -->
+    <div class="card" id="todos-sistemas">
+      <div class="card-header">
+        <span class="card-title">⚙️ Todos os Sistemas</span>
+        <button class="edit-btn btn-edit" onclick="openAddSystem('all')">+ Adicionar</button>
+      </div>
+      <div class="card-body" id="all-systems-container"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><strong>Sysmanager</strong> · Portal do Colaborador · © 2026 · Todos os direitos reservados</footer>
+<div class="toast" id="toast"></div>
+
+<!-- MODAL GENÉRICO -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="modal-title">Editar</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" id="modal-save">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA DEFAULTS
+// ─────────────────────────────────────────────
+const DEFAULT_DATA = {
+  stats:[
+    {num:'247',lbl:'Colaboradores'},
+    {num:'12',lbl:'Vagas Abertas'},
+    {num:'3',lbl:'Comunicados'},
+    {num:'5',lbl:'Aniversariantes de Empresa'}
+  ],
+  posts:[
+    {id:1,pinned:true,badge:'📌 Fixado',cls:'b-blue',title:'Bem-vindos ao novo Portal do Colaborador!',excerpt:'O novo portal centraliza comunicados, acesso a sistemas, vagas, políticas e os espaços de cada área. Gestores podem publicar novidades em sua seção.',date:'27 Abr 2026',author:'Diretoria'},
+    {id:2,pinned:false,badge:'🟢 RH',cls:'b-green',title:'Novo modelo de folha de ponto eletrônico — vigência Maio/2026',excerpt:'A partir de 01/05, o registro de ponto será feito exclusivamente pelo aplicativo corporativo.',date:'25 Abr 2026',author:'Recursos Humanos'},
+    {id:3,pinned:false,badge:'💜 T&D',cls:'b-purple',title:'Workshop IA Generativa — inscrições abertas',excerpt:'A área de T&D abrirá turmas do Workshop de IA Generativa. Carga horária: 8h. Vagas limitadas.',date:'23 Abr 2026',author:'T&D'},
+    {id:4,pinned:false,badge:'🏆 Comercial',cls:'b-amber',title:'Meta de Abril batida — parabéns ao time Comercial!',excerpt:'O time Comercial superou a meta mensal em 115%. Reconhecimento a todos que contribuíram.',date:'22 Abr 2026',author:'Comercial'},
+    {id:5,pinned:false,badge:'🔵 TI',cls:'b-teal',title:'Manutenção programada dos servidores — 03/05 das 00h às 04h',excerpt:'A equipe de Infraestrutura realizará manutenção. Sistemas podem ficar indisponíveis.',date:'20 Abr 2026',author:'TI · Infraestrutura'}
+  ],
+  quickSystems:[
+    {id:1,icon:'📊',bg:'#dbeafe',name:'BI / Relatórios',url:'#'},
+    {id:2,icon:'🕐',bg:'#d1fae5',name:'Ponto Eletrônico',url:'#'},
+    {id:3,icon:'📋',bg:'#ede9fe',name:'ERP / Totvs',url:'#'},
+    {id:4,icon:'💬',bg:'#fef3c7',name:'Teams / Chat',url:'#'},
+    {id:5,icon:'☁️',bg:'#cffafe',name:'SharePoint',url:'#'},
+    {id:6,icon:'🎓',bg:'#fee2e2',name:'LMS / Treinamentos',url:'#'},
+    {id:7,icon:'🔧',bg:'#d1fae5',name:'Helpdesk / ITSM',url:'#'},
+    {id:8,icon:'📁',bg:'#dbeafe',name:'Gestão de Docs',url:'#'},
+    {id:9,icon:'🤝',bg:'#ede9fe',name:'CRM / Vendas',url:'#'},
+    {id:10,icon:'📑',bg:'#fef3c7',name:'Contratos',url:'#'},
+    {id:11,icon:'🤖',bg:'#d1fae5',name:'SysMaia IA',url:'https://polite-stone-0f0145610.7.azurestaticapps.net/agentesMaia/'},
+    {id:12,icon:'📧',bg:'#fee2e2',name:'E-mail Corp.',url:'#'}
+  ],
+  birthdays:[
+    {initials:'MF',name:'Marcos Ferreira',dept:'TI · Dev. Sistemas',date:'28/04'},
+    {initials:'CL',name:'Carla Lima',dept:'RH · DHO',date:'29/04'},
+    {initials:'RP',name:'Ricardo Pinto',dept:'Comercial',date:'30/04'},
+    {initials:'AS',name:'Ana Souza',dept:'Delivery',date:'27/04'},
+    {initials:'PO',name:'Paulo Oliveira',dept:'Suprimentos',date:'27/04'}
+  ],
+  events:[
+    {day:'28',month:'ABR',title:'Reunião de Resultados Q1',dept:'Diretoria · Online'},
+    {day:'01',month:'MAI',title:'Feriado — Dia do Trabalhador',dept:'Sem expediente'},
+    {day:'05',month:'MAI',title:'Workshop IA Generativa — Turma 1',dept:'T&D · Presencial SP'},
+    {day:'12',month:'MAI',title:'All Hands Sysmanager',dept:'Toda a empresa · Online'}
+  ],
+  depts:[
+    {id:'rh',tab:'👥 RH',icon:'👥',grad:'linear-gradient(135deg,#3b82f6,#6366f1)',name:'Recursos Humanos',sub:'DP · DHO · T&D · R&S — Gestão de Pessoas',contact:'rh@sysmanager.com.br · Ramal: 1001',abbr:'RH',
+     subareas:[
+      {icon:'🗂️',title:'DP — Departamento Pessoal',desc:'Administração de contratos, folha de pagamento, benefícios, férias e obrigações legais.',links:[{t:'Solicitação de Férias',u:'#'},{t:'Holerite Online',u:'#'},{t:'Informe de Rendimentos',u:'#'},{t:'Atualização Cadastral',u:'#'}]},
+      {icon:'🌱',title:'DHO — Desenvolvimento Humano',desc:'Cultura, clima, engajamento, pesquisas de satisfação, reconhecimento e employer branding.',links:[{t:'Pesquisa de Clima 2026',u:'#'},{t:'Programa de Reconhecimento',u:'#'},{t:'Canal de Feedback',u:'#'}]},
+      {icon:'🎓',title:'T&D — Treinamento & Desenvolvimento',desc:'Capacitação, trilhas de aprendizagem, workshops, certificações e PDI.',links:[{t:'Catálogo de Treinamentos',u:'#'},{t:'Workshop IA Generativa',u:'#'},{t:'Meu PDI',u:'#'}]},
+      {icon:'🔍',title:'R&S — Recrutamento & Seleção',desc:'Atração, triagem, seleção e integração de novos talentos. Banco de currículos e vagas internas.',links:[{t:'Ver Vagas Internas',u:'#'},{t:'Indicar um Profissional',u:'#'},{t:'Processo Seletivo Ativo',u:'#'}]}
+     ]},
+    {id:'ti',tab:'💻 TI',icon:'💻',grad:'linear-gradient(135deg,#0891b2,#3b82f6)',name:'Tecnologia da Informação',sub:'Infraestrutura · Desenvolvimento de Sistemas',contact:'ti@sysmanager.com.br · Ramal: 2001',abbr:'TI',
+     subareas:[
+      {icon:'🖥️',title:'Infraestrutura',desc:'Redes, servidores, cloud, segurança da informação, backups e suporte a equipamentos.',links:[{t:'Abrir Chamado Helpdesk',u:'#'},{t:'Status dos Sistemas',u:'#'},{t:'Política de Segurança',u:'#'},{t:'Janelas de Manutenção',u:'#'}]},
+      {icon:'⚙️',title:'Desenvolvimento de Sistemas',desc:'Projetos de software, OutSystems, APIs, integrações e inovação com IA — Diagnóstico SysMaia.',links:[{t:'Backlog & Projetos',u:'#'},{t:'SysMaia — Diagnóstico IA',u:'https://polite-stone-0f0145610.7.azurestaticapps.net/agentesMaia/maia-form.html'},{t:'Padrões de Desenvolvimento',u:'#'}]}
+     ]},
+    {id:'suprimentos',tab:'📦 Suprimentos',icon:'📦',grad:'linear-gradient(135deg,#d97706,#f59e0b)',name:'Suprimentos e Contratações',sub:'Compras, fornecedores e processos de contratação',contact:'suprimentos@sysmanager.com.br · Ramal: 3001',abbr:'SP',
+     subareas:[
+      {icon:'🛒',title:'Compras',desc:'Solicitação e aprovação de compras de materiais, equipamentos e insumos.',links:[{t:'Solicitar Compra',u:'#'},{t:'Minhas Solicitações',u:'#'},{t:'Política de Compras',u:'#'}]},
+      {icon:'🤝',title:'Fornecedores',desc:'Cadastro, homologação, avaliação de fornecedores e gestão de contratos de fornecimento.',links:[{t:'Cadastro de Fornecedores',u:'#'},{t:'Avaliar Fornecedor',u:'#'},{t:'Contratos de Fornecimento',u:'#'}]},
+      {icon:'📄',title:'Contratações',desc:'Processos de contratação de serviços, cotações e aprovações orçamentárias.',links:[{t:'Processo de Cotação',u:'#'},{t:'Aprovação de Contratos',u:'#'},{t:'Contratos Vigentes',u:'#'}]}
+     ]},
+    {id:'contratos',tab:'📑 Contratos',icon:'📑',grad:'linear-gradient(135deg,#7c3aed,#6366f1)',name:'Gestão de Contratos Terceirizados',sub:'Controle, compliance e relacionamento com terceiros',contact:'contratos@sysmanager.com.br · Ramal: 4001',abbr:'GC',
+     subareas:[
+      {icon:'📋',title:'Controle de Contratos',desc:'Gestão do ciclo de vida: vigência, renovação, aditivos, encerramento e conformidade.',links:[{t:'Painel de Contratos',u:'#'},{t:'Vencimentos Próximos',u:'#'},{t:'Solicitar Aditivo',u:'#'}]},
+      {icon:'✅',title:'Compliance Terceiros',desc:'Checklist de documentação, auditorias, cumprimento de SLA e gestão de riscos.',links:[{t:'Checklist Documentação',u:'#'},{t:'Avaliação de Prestadores',u:'#'},{t:'Ocorrências e Multas',u:'#'}]},
+      {icon:'👷',title:'Colaboradores Terceirizados',desc:'Controle de acesso, integração, treinamento obrigatório e gestão em campo.',links:[{t:'Cadastro de Terceirizados',u:'#'},{t:'Controle de Acesso',u:'#'},{t:'Treinamentos Obrigatórios',u:'#'}]}
+     ]},
+    {id:'marketing',tab:'📣 Marketing',icon:'📣',grad:'linear-gradient(135deg,#e11d48,#f97316)',name:'Marketing',sub:'Marca, comunicação, conteúdo e geração de demanda',contact:'marketing@sysmanager.com.br · Ramal: 5001',abbr:'MK',
+     subareas:[
+      {icon:'🎨',title:'Identidade Visual',desc:'Guia de marca, templates, logotipos e materiais institucionais da Sysmanager.',links:[{t:'Manual da Marca',u:'#'},{t:'Baixar Logotipo',u:'#'},{t:'Templates Office',u:'#'}]},
+      {icon:'📲',title:'Redes Sociais & Conteúdo',desc:'Calendário editorial, publicações aprovadas, conteúdo para LinkedIn e canais digitais.',links:[{t:'Calendário Editorial',u:'#'},{t:'Solicitar Conteúdo',u:'#'},{t:'Relatório de Mídias',u:'#'}]},
+      {icon:'📈',title:'Campanhas e Eventos',desc:'Campanhas, eventos corporativos, webinars e materiais de apoio comercial.',links:[{t:'Eventos em Andamento',u:'#'},{t:'Material de Apoio Comercial',u:'#'},{t:'Briefing de Campanha',u:'#'}]}
+     ]},
+    {id:'comercial',tab:'💰 Comercial',icon:'💰',grad:'linear-gradient(135deg,#059669,#0891b2)',name:'Área Comercial',sub:'Vendas, prospecção, CRM e relacionamento com clientes',contact:'comercial@sysmanager.com.br · Ramal: 6001',abbr:'CO',
+     subareas:[
+      {icon:'🎯',title:'Metas & Performance',desc:'Metas individuais e do time, funil de vendas, pipeline e indicadores comerciais.',links:[{t:'Dashboard Comercial',u:'#'},{t:'Minhas Metas',u:'#'},{t:'Pipeline Ativo',u:'#'}]},
+      {icon:'🤖',title:'SysMaia — Diagnóstico de Clientes',desc:'Ferramenta de diagnóstico de maturidade em IA. Gera score, análise executiva e proposta automática.',links:[{t:'Diagnóstico SysMaia',u:'https://polite-stone-0f0145610.7.azurestaticapps.net/agentesMaia/maia-form.html'},{t:'Meus Diagnósticos',u:'#'},{t:'Propostas Geradas',u:'#'}]},
+      {icon:'🤝',title:'Relacionamento',desc:'Gestão de carteira, follow-up, NPS e oportunidades de expansão.',links:[{t:'Carteira de Clientes',u:'#'},{t:'NPS & Satisfação',u:'#'},{t:'Modelos de E-mail',u:'#'}]}
+     ]},
+    {id:'delivery',tab:'🚀 Delivery',icon:'🚀',grad:'linear-gradient(135deg,#1e40af,#0891b2)',name:'Delivery',sub:'Projetos, squads, SLA e entrega de valor ao cliente',contact:'delivery@sysmanager.com.br · Ramal: 7001',abbr:'DL',
+     subareas:[
+      {icon:'📋',title:'Gestão de Projetos',desc:'Projetos ativos, cronogramas, marcos de entrega, riscos e comunicação com clientes.',links:[{t:'Painel de Projetos',u:'#'},{t:'Riscos e Impedimentos',u:'#'},{t:'Cronograma',u:'#'}]},
+      {icon:'⚡',title:'SLA & Qualidade',desc:'Controle de SLAs, métricas de qualidade, checklists de aceite e satisfação.',links:[{t:'Painel de SLA',u:'#'},{t:'Checklist de Aceite',u:'#'},{t:'CSAT por Projeto',u:'#'}]},
+      {icon:'👥',title:'Squads & Alocação',desc:'Gestão de squads, alocação em projetos e onboarding em cliente.',links:[{t:'Alocações Ativas',u:'#'},{t:'Capacidade do Time',u:'#'},{t:'Onboarding em Cliente',u:'#'}]}
+     ]}
+  ],
+  policies:[
+    {icon:'📜',name:'Código de Conduta e Ética',meta:'PDF · Atualizado Jan/2026',url:'#'},
+    {icon:'🔒',name:'Política de Segurança da Informação',meta:'PDF · Atualizado Mar/2026',url:'#'},
+    {icon:'🌐',name:'Política de Uso de IA Generativa',meta:'PDF · Atualizado Abr/2026',url:'#'},
+    {icon:'🏖️',name:'Política de Férias e Benefícios',meta:'PDF · Atualizado Fev/2026',url:'#'},
+    {icon:'📋',name:'Procedimento de Compras',meta:'PDF · Atualizado Jan/2026',url:'#'},
+    {icon:'🛡️',name:'Política de LGPD e Privacidade',meta:'PDF · Atualizado Dez/2025',url:'#'}
+  ],
+  allSystems:[
+    {icon:'📊',bg:'#dbeafe',name:'BI & Relatórios',desc:'Dashboards e análises',badge:'Todas',url:'#'},
+    {icon:'🕐',bg:'#d1fae5',name:'Ponto Eletrônico',desc:'Controle de jornada',badge:'RH',url:'#'},
+    {icon:'📋',bg:'#ede9fe',name:'ERP / Totvs',desc:'Gestão empresarial',badge:'Todas',url:'#'},
+    {icon:'💬',bg:'#fef3c7',name:'Microsoft Teams',desc:'Comunicação e reuniões',badge:'Todas',url:'#'},
+    {icon:'☁️',bg:'#cffafe',name:'SharePoint',desc:'Documentos corporativos',badge:'Todas',url:'#'},
+    {icon:'🎓',bg:'#fee2e2',name:'LMS / Treinamentos',desc:'Capacitação online',badge:'T&D',url:'#'},
+    {icon:'🔧',bg:'#d1fae5',name:'Helpdesk / ITSM',desc:'Suporte de TI',badge:'TI',url:'#'},
+    {icon:'🤝',bg:'#ede9fe',name:'CRM / Vendas',desc:'Pipeline comercial',badge:'Comercial',url:'#'},
+    {icon:'📑',bg:'#fef3c7',name:'Gestão de Contratos',desc:'Controle contratual',badge:'Contratos',url:'#'},
+    {icon:'🤖',bg:'#d1fae5',name:'SysMaia IA',desc:'Diagnóstico e agentes IA',badge:'TI/Comercial',url:'https://polite-stone-0f0145610.7.azurestaticapps.net/agentesMaia/'}
+  ]
+};
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let DATA, EDIT_MODE=false, CURRENT_DEPT=0, _nextId=100;
+
+function loadData(){
+  try{const s=localStorage.getItem('sm_intranet_v2');return s?JSON.parse(s):null;}catch{return null;}
+}
+function saveData(){
+  try{localStorage.setItem('sm_intranet_v2',JSON.stringify(DATA));showToast('✅ Alterações salvas');}catch(e){}
+}
+function initData(){
+  DATA=loadData()||JSON.parse(JSON.stringify(DEFAULT_DATA));
+  // migra label antigo se ainda existir no localStorage
+  if(DATA.stats&&DATA.stats[3]&&DATA.stats[3].lbl==='Aniversariantes'){
+    DATA.stats[3].lbl='Aniversariantes de Empresa';
+  }
+  _nextId=Math.max(100,...(DATA.posts||[]).map(p=>p.id||0))+1;
+}
+function resetData(){
+  if(!confirm('Restaurar todos os conteúdos para o padrão? Isso apagará suas edições.'))return;
+  DATA=JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveData();renderAll();showToast('Conteúdo restaurado para o padrão.');
+}
+
+// ─────────────────────────────────────────────
+// EDIT MODE
+// ─────────────────────────────────────────────
+function toggleEditMode(){
+  EDIT_MODE=!EDIT_MODE;
+  document.body.classList.toggle('edit-mode',EDIT_MODE);
+  const btn=document.getElementById('edit-toggle');
+  btn.classList.toggle('active',EDIT_MODE);
+  btn.textContent=EDIT_MODE?'✅ Sair da Edição':'✏️ Editar';
+  if(!EDIT_MODE) saveData();
+  renderAll(); // re-render para aplicar/remover contenteditable nos indicadores
+}
+
+// contenteditable inline: saves D[path] on blur
+function editable(el,getter,setter){
+  if(!EDIT_MODE) return;
+  el.contentEditable='true';
+  el.addEventListener('blur',()=>{setter(el.textContent.trim());saveData();},{once:true});
+}
+
+// ─────────────────────────────────────────────
+// RENDER: STATS
+// ─────────────────────────────────────────────
+function renderStats(){
+  const c=document.getElementById('hero-stats');
+  c.innerHTML=DATA.stats.map((s,i)=>`
+    <div class="stat-card">
+      <div class="stat-num" ${EDIT_MODE?`contenteditable="true" onblur="DATA.stats[${i}].num=this.textContent.trim();saveData()"`:''}>${s.num}</div>
+      <div class="stat-lbl" ${EDIT_MODE?`contenteditable="true" onblur="DATA.stats[${i}].lbl=this.textContent.trim();saveData()"`:''}>${s.lbl}</div>
+    </div>`).join('');
+}
+
+// ─────────────────────────────────────────────
+// RENDER: POSTS
+// ─────────────────────────────────────────────
+function renderPosts(){
+  const c=document.getElementById('posts-container');
+  const pinned=DATA.posts.find(p=>p.pinned);
+  const others=DATA.posts.filter(p=>!p.pinned);
+  let h='';
+  if(pinned) h+=`
+    <div class="post-pinned">
+      ${EDIT_MODE?`<div class="item-actions" style="position:absolute;top:10px;right:10px;display:flex;gap:4px">
+        <button class="edit-btn btn-edit" style="display:inline-flex" onclick="openEditPost(${pinned.id})">✏️</button>
+        <button class="edit-btn btn-del" style="display:inline-flex" onclick="delPost(${pinned.id})">🗑️</button>
+      </div>`:''}
+      <span class="post-badge ${pinned.cls}">${pinned.badge}</span>
+      <div class="post-title">${esc(pinned.title)}</div>
+      <div class="post-excerpt">${esc(pinned.excerpt)}</div>
+      <div class="post-meta"><span>🗓️ ${pinned.date}</span><span>•</span><span>👤 ${pinned.author}</span></div>
+    </div>`;
+  others.forEach(p=>{
+    h+=`<div class="post-item">
+      ${EDIT_MODE?`<div class="item-actions" style="position:absolute;top:8px;right:0;display:flex;gap:4px">
+        <button class="edit-btn btn-edit" style="display:inline-flex" onclick="openEditPost(${p.id})">✏️</button>
+        <button class="edit-btn btn-del" style="display:inline-flex" onclick="delPost(${p.id})">🗑️</button>
+      </div>`:''}
+      <span class="post-badge ${p.cls}">${p.badge}</span>
+      <div class="post-title">${esc(p.title)}</div>
+      <div class="post-excerpt">${esc(p.excerpt)}</div>
+      <div class="post-meta"><span>🗓️ ${p.date}</span><span>•</span><span>👤 ${p.author}</span></div>
+    </div>`;
+  });
+  c.innerHTML=h;
+}
+
+// ─────────────────────────────────────────────
+// RENDER: QUICK SYSTEMS
+// ─────────────────────────────────────────────
+function renderQuickSystems(){
+  const c=document.getElementById('quick-systems');
+  c.innerHTML=DATA.quickSystems.map((s,i)=>`
+    <div class="sys-item" onclick="openUrl('${s.url}')">
+      <div class="sys-icon" style="background:${s.bg}">${s.icon}</div>
+      <span class="sys-name">${esc(s.name)}</span>
+      ${EDIT_MODE?`<div class="item-actions" style="display:flex;position:absolute;top:3px;right:3px;gap:2px">
+        <button class="edit-btn btn-edit" style="display:inline-flex;padding:2px 5px" onclick="event.stopPropagation();openEditSystem('quick',${i})">✏️</button>
+        <button class="edit-btn btn-del" style="display:inline-flex;padding:2px 5px" onclick="event.stopPropagation();delSystem('quick',${i})">🗑️</button>
+      </div>`:''}
+    </div>`).join('');
+}
+
+// ─────────────────────────────────────────────
+// RENDER: BIRTHDAYS
+// ─────────────────────────────────────────────
+function renderBirthdays(){
+  const c=document.getElementById('birthdays-container');
+  c.innerHTML=DATA.birthdays.map((b,i)=>`
+    <div class="birthday-item">
+      <div class="birthday-avatar">${esc(b.initials)}</div>
+      <div style="flex:1">
+        <div class="birthday-name">${esc(b.name)}</div>
+        <div class="birthday-dept">${esc(b.dept)} · ${esc(b.date)}</div>
+      </div>
+      ${EDIT_MODE?`<div class="item-actions" style="display:flex;gap:3px">
+        <button class="edit-btn btn-edit" style="display:inline-flex" onclick="openEditBirthday(${i})">✏️</button>
+        <button class="edit-btn btn-del" style="display:inline-flex" onclick="delBirthday(${i})">🗑️</button>
+      </div>`:''}
+    </div>`).join('')+
+    (EDIT_MODE?`<button class="add-btn" style="display:flex" onclick="openAddBirthday()">+ Aniversariante</button>`:'');
+}
+
+// ─────────────────────────────────────────────
+// RENDER: EVENTS
+// ─────────────────────────────────────────────
+function renderEvents(){
+  const c=document.getElementById('events-container');
+  c.innerHTML=DATA.events.map((e,i)=>`
+    <div class="event-item">
+      <div class="event-date">${e.day}<br/>${e.month}</div>
+      <div style="flex:1">
+        <div class="event-text">${esc(e.title)}</div>
+        <div class="event-dept">${esc(e.dept)}</div>
+      </div>
+      ${EDIT_MODE?`<div class="item-actions" style="display:flex;gap:3px">
+        <button class="edit-btn btn-edit" style="display:inline-flex" onclick="openEditEvent(${i})">✏️</button>
+        <button class="edit-btn btn-del" style="display:inline-flex" onclick="delEvent(${i})">🗑️</button>
+      </div>`:''}
+    </div>`).join('')+
+    (EDIT_MODE?`<button class="add-btn" style="display:flex" onclick="openAddEvent()">+ Evento</button>`:'');
+}
+
+// ─────────────────────────────────────────────
+// RENDER: DEPARTMENTS
+// ─────────────────────────────────────────────
+function renderDepts(){
+  const tabs=document.getElementById('dept-tabs');
+  const panels=document.getElementById('dept-panels');
+  tabs.innerHTML=DATA.depts.map((d,i)=>`
+    <div class="dept-tab${i===CURRENT_DEPT?' active':''}" onclick="showDept(${i})">${d.tab}</div>`).join('');
+  panels.innerHTML=DATA.depts.map((d,i)=>renderDeptPanel(d,i)).join('');
+}
+function renderDeptPanel(d,i){
+  const active=i===CURRENT_DEPT?'active':'';
+  const subareas=d.subareas.map((sa,si)=>`
+    <div class="sub-area-card">
+      ${EDIT_MODE?`<div class="item-actions" style="display:flex;position:absolute;top:8px;right:8px;gap:3px">
+        <button class="edit-btn btn-edit" style="display:inline-flex" onclick="openEditSubarea(${i},${si})">✏️</button>
+        <button class="edit-btn btn-del" style="display:inline-flex" onclick="delSubarea(${i},${si})">🗑️</button>
+      </div>`:''}
+      <div class="sub-area-title">${sa.icon} ${esc(sa.title)}</div>
+      <div class="sub-area-desc">${esc(sa.desc)}</div>
+      <div class="sub-area-links" id="links-${i}-${si}">
+        ${sa.links.map((l,li)=>`
+          <div class="sub-link-item">
+            <a class="sub-link" href="${l.u||'#'}" target="${l.u&&l.u!=='#'?'_blank':'_self'}">📎 ${esc(l.t)}</a>
+            ${EDIT_MODE?`<div style="display:flex;gap:2px">
+              <button class="edit-btn btn-edit" style="display:inline-flex;padding:1px 4px;font-size:9px" onclick="openEditLink(${i},${si},${li})">✏️</button>
+              <button class="edit-btn btn-del" style="display:inline-flex;padding:1px 4px;font-size:9px" onclick="delLink(${i},${si},${li})">🗑️</button>
+            </div>`:''}
+          </div>`).join('')}
+        ${EDIT_MODE?`<button class="add-btn" style="display:flex;margin-top:4px;padding:4px 10px;font-size:11px" onclick="openAddLink(${i},${si})">+ Link</button>`:''}
+      </div>
+    </div>`).join('');
+  return `<div class="dept-panel ${active}" id="dept-${d.id}">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <div style="width:42px;height:42px;border-radius:12px;background:${d.grad};display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${d.icon}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:16px">${esc(d.name)}</div>
+        <div style="font-size:12px;color:var(--muted)">${esc(d.sub)}</div>
+      </div>
+      ${EDIT_MODE?`<button class="edit-btn btn-edit" style="display:inline-flex" onclick="openEditDeptMeta(${i})">✏️ Editar cabeçalho</button>`:''}
+    </div>
+    <div class="dept-panel-grid">${subareas}</div>
+    ${EDIT_MODE?`<button class="add-btn" style="display:flex;margin-bottom:12px" onclick="openAddSubarea(${i})">+ Sub-área</button>`:''}
+    <div class="dept-contact">
+      <div class="dept-contact-avatar">${d.abbr}</div>
+      <div>
+        <div style="font-weight:600;font-size:13px">Contato ${esc(d.name)}</div>
+        <div style="font-size:12px;color:var(--muted)">${esc(d.contact)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function showDept(i){CURRENT_DEPT=i;renderDepts();}
+
+// ─────────────────────────────────────────────
+// RENDER: POLICIES
+// ─────────────────────────────────────────────
+function renderPolicies(){
+  const c=document.getElementById('policies-container');
+  c.innerHTML=DATA.policies.map((p,i)=>`
+    <div class="politica-item" onclick="openUrl('${p.url}')">
+      <div style="font-size:20px">${p.icon}</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">${esc(p.name)}</div>
+        <div style="font-size:11px;color:var(--muted)">${esc(p.meta)}</div>
+      </div>
+      ${EDIT_MODE?`<div class="item-actions" style="display:flex;gap:3px">
+        <button class="edit-btn btn-edit" style="display:inline-flex" onclick="event.stopPropagation();openEditPolicy(${i})">✏️</button>
+        <button class="edit-btn btn-del" style="display:inline-flex" onclick="event.stopPropagation();delPolicy(${i})">🗑️</button>
+      </div>`:''}
+    </div>`).join('')+
+    (EDIT_MODE?`<button class="add-btn" style="display:flex" onclick="openAddPolicy()">+ Documento</button>`:'');
+}
+
+// ─────────────────────────────────────────────
+// RENDER: ALL SYSTEMS
+// ─────────────────────────────────────────────
+function renderAllSystems(){
+  const c=document.getElementById('all-systems-container');
+  c.innerHTML=DATA.allSystems.map((s,i)=>`
+    <div class="sistema-item" onclick="openUrl('${s.url}')">
+      <div class="sistema-icon" style="background:${s.bg}">${s.icon}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${esc(s.name)}</div>
+        <div style="font-size:11px;color:var(--muted)">${esc(s.desc)}</div>
+      </div>
+      <span class="sistema-badge">${esc(s.badge)}</span>
+      ${EDIT_MODE?`<div class="item-actions" style="display:flex;gap:3px;margin-left:6px">
+        <button class="edit-btn btn-edit" style="display:inline-flex" onclick="event.stopPropagation();openEditSystem('all',${i})">✏️</button>
+        <button class="edit-btn btn-del" style="display:inline-flex" onclick="event.stopPropagation();delSystem('all',${i})">🗑️</button>
+      </div>`:''}
+    </div>`).join('')+
+    (EDIT_MODE?`<button class="add-btn" style="display:flex" onclick="openAddSystem('all')">+ Sistema</button>`:'');
+}
+
+// ─────────────────────────────────────────────
+// RENDER ALL
+// ─────────────────────────────────────────────
+function renderAll(){
+  renderStats();renderPosts();renderQuickSystems();
+  renderBirthdays();renderEvents();renderDepts();
+  renderPolicies();renderAllSystems();
+}
+
+// ─────────────────────────────────────────────
+// MODAL SYSTEM
+// ─────────────────────────────────────────────
+let _onSave=null;
+function openModal(title,bodyHtml,onSave,showDelete){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=bodyHtml;
+  _onSave=onSave;
+  document.getElementById('modal-save').onclick=()=>{if(_onSave)_onSave();};
+  const f=document.getElementById('modal-footer');
+  const old=f.querySelector('.btn-danger');if(old)old.remove();
+  if(showDelete){const b=document.createElement('button');b.className='btn-danger';b.textContent='🗑️ Excluir';b.onclick=showDelete;f.insertBefore(b,f.firstChild);}
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>{const first=document.querySelector('#modal-body input,#modal-body textarea,#modal-body select');if(first)first.focus();},50);
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function fv(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+
+// ─────────────────────────────────────────────
+// POSTS CRUD
+// ─────────────────────────────────────────────
+const BADGE_OPTIONS=['📌 Fixado','🟢 RH','🔵 TI','📦 Suprimentos','📑 Contratos','📣 Marketing','🏆 Comercial','🚀 Delivery','📢 Geral'];
+const BADGE_CLS={'📌 Fixado':'b-blue','🟢 RH':'b-green','🔵 TI':'b-teal','📦 Suprimentos':'b-amber','📑 Contratos':'b-purple','📣 Marketing':'b-red','🏆 Comercial':'b-amber','🚀 Delivery':'b-blue','📢 Geral':'b-gray'};
+function postForm(p){
+  return `
+    <div class="field"><label>Área / Badge</label>
+      <select id="f-badge">${BADGE_OPTIONS.map(b=>`<option value="${b}"${p&&p.badge===b?' selected':''}>${b}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Título</label><input id="f-title" value="${p?esc(p.title):''}"/></div>
+    <div class="field"><label>Conteúdo</label><textarea id="f-excerpt">${p?esc(p.excerpt):''}</textarea></div>
+    <div class="field"><label>Data</label><input id="f-date" value="${p?esc(p.date):''}"/></div>
+    <div class="field"><label>Autor</label><input id="f-author" value="${p?esc(p.author):''}"/></div>
+    <div class="field"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="f-pinned"${p&&p.pinned?' checked':''}/> Fixar no topo</label></div>`;
+}
+function openAddPost(){
+  openModal('Novo Comunicado',postForm(null),()=>{
+    const badge=fv('f-badge'),title=fv('f-title'),excerpt=fv('f-excerpt');
+    if(!title)return showToast('Informe o título.');
+    if(document.getElementById('f-pinned').checked) DATA.posts.forEach(p=>p.pinned=false);
+    DATA.posts.unshift({id:_nextId++,pinned:document.getElementById('f-pinned').checked,badge,cls:BADGE_CLS[badge]||'b-gray',title,excerpt,date:fv('f-date')||new Date().toLocaleDateString('pt-BR'),author:fv('f-author')||'Colaborador'});
+    saveData();renderPosts();closeModal();
+  });
+}
+function openEditPost(id){
+  const p=DATA.posts.find(x=>x.id===id);if(!p)return;
+  openModal('Editar Comunicado',postForm(p),()=>{
+    const badge=fv('f-badge');
+    if(document.getElementById('f-pinned').checked&&!p.pinned) DATA.posts.forEach(x=>x.pinned=false);
+    Object.assign(p,{badge,cls:BADGE_CLS[badge]||'b-gray',title:fv('f-title'),excerpt:fv('f-excerpt'),date:fv('f-date'),author:fv('f-author'),pinned:document.getElementById('f-pinned').checked});
+    saveData();renderPosts();closeModal();
+  },()=>{delPost(id);closeModal();});
+}
+function delPost(id){if(!confirm('Excluir este comunicado?'))return;DATA.posts=DATA.posts.filter(p=>p.id!==id);saveData();renderPosts();}
+
+// ─────────────────────────────────────────────
+// SYSTEMS CRUD
+// ─────────────────────────────────────────────
+function systemForm(s){
+  return `
+    <div class="field"><label>Emoji / Ícone</label><input id="f-icon" value="${s?esc(s.icon):'📌'}" style="font-size:20px"/></div>
+    <div class="field"><label>Cor de fundo (hex)</label><input id="f-bg" type="color" value="${s?(s.bg.startsWith('#')?s.bg:'#dbeafe'):'#dbeafe'}"/></div>
+    <div class="field"><label>Nome</label><input id="f-name" value="${s?esc(s.name):''}"/></div>
+    <div class="field"><label>URL</label><input id="f-url" value="${s?esc(s.url):'#'}" placeholder="https://..."/></div>
+    ${s&&s.desc!==undefined?`<div class="field"><label>Descrição</label><input id="f-desc" value="${esc(s.desc||'')}"/></div>`:''}
+    ${s&&s.badge!==undefined?`<div class="field"><label>Badge / Área</label><input id="f-badge-sys" value="${esc(s.badge||'')}"/></div>`:''}`;
+}
+function openAddSystem(type){
+  openModal('Novo Sistema',systemForm({icon:'📌',bg:'#dbeafe',name:'',url:'#',desc:'',badge:''}),()=>{
+    const obj={icon:fv('f-icon')||'📌',bg:fv('f-bg')||'#dbeafe',name:fv('f-name'),url:fv('f-url')||'#'};
+    if(!obj.name)return showToast('Informe o nome.');
+    if(type==='quick'){obj.id=_nextId++;DATA.quickSystems.push(obj);}
+    else{obj.desc=fv('f-desc');obj.badge=fv('f-badge-sys');DATA.allSystems.push(obj);}
+    saveData();type==='quick'?renderQuickSystems():renderAllSystems();closeModal();
+  });
+}
+function openEditSystem(type,idx){
+  const arr=type==='quick'?DATA.quickSystems:DATA.allSystems;
+  const s=arr[idx];
+  openModal('Editar Sistema',systemForm(s),()=>{
+    s.icon=fv('f-icon')||s.icon;s.bg=fv('f-bg')||s.bg;s.name=fv('f-name')||s.name;s.url=fv('f-url')||s.url;
+    if(s.desc!==undefined)s.desc=fv('f-desc');
+    if(s.badge!==undefined)s.badge=fv('f-badge-sys');
+    saveData();type==='quick'?renderQuickSystems():renderAllSystems();closeModal();
+  },()=>{delSystem(type,idx);closeModal();});
+}
+function delSystem(type,idx){
+  if(!confirm('Remover este sistema?'))return;
+  if(type==='quick')DATA.quickSystems.splice(idx,1);else DATA.allSystems.splice(idx,1);
+  saveData();type==='quick'?renderQuickSystems():renderAllSystems();
+}
+
+// ─────────────────────────────────────────────
+// BIRTHDAYS CRUD
+// ─────────────────────────────────────────────
+function birthdayForm(b){return `
+  <div class="field"><label>Iniciais (2 letras)</label><input id="f-init" maxlength="3" value="${b?esc(b.initials):''}"/></div>
+  <div class="field"><label>Nome</label><input id="f-name" value="${b?esc(b.name):''}"/></div>
+  <div class="field"><label>Área / Departamento</label><input id="f-dept" value="${b?esc(b.dept):''}"/></div>
+  <div class="field"><label>Data (DD/MM)</label><input id="f-date" value="${b?esc(b.date):''}" placeholder="28/04"/></div>`;}
+function openAddBirthday(){
+  openModal('Novo Aniversariante',birthdayForm(null),()=>{
+    const name=fv('f-name');if(!name)return showToast('Informe o nome.');
+    DATA.birthdays.push({initials:fv('f-init')||name.slice(0,2).toUpperCase(),name,dept:fv('f-dept'),date:fv('f-date')});
+    saveData();renderBirthdays();closeModal();
+  });
+}
+function openEditBirthday(i){
+  openModal('Editar Aniversariante',birthdayForm(DATA.birthdays[i]),()=>{
+    Object.assign(DATA.birthdays[i],{initials:fv('f-init'),name:fv('f-name'),dept:fv('f-dept'),date:fv('f-date')});
+    saveData();renderBirthdays();closeModal();
+  },()=>{delBirthday(i);closeModal();});
+}
+function delBirthday(i){if(!confirm('Remover?'))return;DATA.birthdays.splice(i,1);saveData();renderBirthdays();}
+
+// ─────────────────────────────────────────────
+// EVENTS CRUD
+// ─────────────────────────────────────────────
+function eventForm(e){return `
+  <div class="field"><label>Dia</label><input id="f-day" maxlength="2" value="${e?esc(e.day):''}" placeholder="28"/></div>
+  <div class="field"><label>Mês (abrev.)</label><input id="f-month" maxlength="4" value="${e?esc(e.month):''}" placeholder="ABR"/></div>
+  <div class="field"><label>Título</label><input id="f-title" value="${e?esc(e.title):''}"/></div>
+  <div class="field"><label>Área / Local</label><input id="f-dept" value="${e?esc(e.dept):''}"/></div>`;}
+function openAddEvent(){
+  openModal('Novo Evento',eventForm(null),()=>{
+    const title=fv('f-title');if(!title)return showToast('Informe o título.');
+    DATA.events.push({day:fv('f-day'),month:fv('f-month').toUpperCase(),title,dept:fv('f-dept')});
+    saveData();renderEvents();closeModal();
+  });
+}
+function openEditEvent(i){
+  openModal('Editar Evento',eventForm(DATA.events[i]),()=>{
+    Object.assign(DATA.events[i],{day:fv('f-day'),month:fv('f-month').toUpperCase(),title:fv('f-title'),dept:fv('f-dept')});
+    saveData();renderEvents();closeModal();
+  },()=>{delEvent(i);closeModal();});
+}
+function delEvent(i){if(!confirm('Remover?'))return;DATA.events.splice(i,1);saveData();renderEvents();}
+
+// ─────────────────────────────────────────────
+// DEPT META EDIT
+// ─────────────────────────────────────────────
+function openEditDeptMeta(i){
+  const d=DATA.depts[i];
+  openModal('Editar Área',`
+    <div class="field"><label>Ícone (emoji)</label><input id="f-icon" value="${esc(d.icon)}"/></div>
+    <div class="field"><label>Nome</label><input id="f-name" value="${esc(d.name)}"/></div>
+    <div class="field"><label>Subtítulo</label><input id="f-sub" value="${esc(d.sub)}"/></div>
+    <div class="field"><label>Contato (e-mail · Ramal)</label><input id="f-contact" value="${esc(d.contact)}"/></div>
+    <div class="field"><label>Abreviação (2-3 letras)</label><input id="f-abbr" maxlength="4" value="${esc(d.abbr)}"/></div>`,()=>{
+    Object.assign(d,{icon:fv('f-icon')||d.icon,name:fv('f-name')||d.name,sub:fv('f-sub'),contact:fv('f-contact'),abbr:fv('f-abbr')||d.abbr});
+    d.tab=`${d.icon} ${d.name.split(' ')[0]}`;saveData();renderDepts();closeModal();
+  });
+}
+
+// ─────────────────────────────────────────────
+// SUBAREA CRUD
+// ─────────────────────────────────────────────
+function subareaForm(sa){return `
+  <div class="field"><label>Ícone</label><input id="f-icon" value="${sa?esc(sa.icon):'📌'}"/></div>
+  <div class="field"><label>Título</label><input id="f-title" value="${sa?esc(sa.title):''}"/></div>
+  <div class="field"><label>Descrição</label><textarea id="f-desc">${sa?esc(sa.desc):''}</textarea></div>`;}
+function openAddSubarea(di){
+  openModal('Nova Sub-área',subareaForm(null),()=>{
+    const title=fv('f-title');if(!title)return showToast('Informe o título.');
+    DATA.depts[di].subareas.push({icon:fv('f-icon')||'📌',title,desc:fv('f-desc'),links:[]});
+    saveData();renderDepts();closeModal();
+  });
+}
+function openEditSubarea(di,si){
+  const sa=DATA.depts[di].subareas[si];
+  openModal('Editar Sub-área',subareaForm(sa),()=>{
+    Object.assign(sa,{icon:fv('f-icon')||sa.icon,title:fv('f-title')||sa.title,desc:fv('f-desc')});
+    saveData();renderDepts();closeModal();
+  },()=>{delSubarea(di,si);closeModal();});
+}
+function delSubarea(di,si){if(!confirm('Remover sub-área?'))return;DATA.depts[di].subareas.splice(si,1);saveData();renderDepts();}
+
+// ─────────────────────────────────────────────
+// LINKS CRUD (inside subareas)
+// ─────────────────────────────────────────────
+function linkForm(l){return `
+  <div class="field"><label>Texto do Link</label><input id="f-lt" value="${l?esc(l.t):''}"/></div>
+  <div class="field"><label>URL</label><input id="f-lu" value="${l?esc(l.u):'#'}" placeholder="https://..."/></div>`;}
+function openAddLink(di,si){
+  openModal('Novo Link',linkForm(null),()=>{
+    const t=fv('f-lt');if(!t)return showToast('Informe o texto.');
+    DATA.depts[di].subareas[si].links.push({t,u:fv('f-lu')||'#'});
+    saveData();renderDepts();closeModal();
+  });
+}
+function openEditLink(di,si,li){
+  const l=DATA.depts[di].subareas[si].links[li];
+  openModal('Editar Link',linkForm(l),()=>{
+    l.t=fv('f-lt')||l.t;l.u=fv('f-lu')||'#';
+    saveData();renderDepts();closeModal();
+  },()=>{delLink(di,si,li);closeModal();});
+}
+function delLink(di,si,li){if(!confirm('Remover link?'))return;DATA.depts[di].subareas[si].links.splice(li,1);saveData();renderDepts();}
+
+// ─────────────────────────────────────────────
+// POLICIES CRUD
+// ─────────────────────────────────────────────
+function policyForm(p){return `
+  <div class="field"><label>Ícone</label><input id="f-icon" value="${p?esc(p.icon):'📄'}"/></div>
+  <div class="field"><label>Nome do Documento</label><input id="f-name" value="${p?esc(p.name):''}"/></div>
+  <div class="field"><label>Meta (ex: PDF · Atualizado Jan/2026)</label><input id="f-meta" value="${p?esc(p.meta):''}"/></div>
+  <div class="field"><label>URL do documento</label><input id="f-url" value="${p?esc(p.url):'#'}" placeholder="https://..."/></div>`;}
+function openAddPolicy(){
+  openModal('Novo Documento',policyForm(null),()=>{
+    const name=fv('f-name');if(!name)return showToast('Informe o nome.');
+    DATA.policies.push({icon:fv('f-icon')||'📄',name,meta:fv('f-meta'),url:fv('f-url')||'#'});
+    saveData();renderPolicies();closeModal();
+  });
+}
+function openEditPolicy(i){
+  openModal('Editar Documento',policyForm(DATA.policies[i]),()=>{
+    Object.assign(DATA.policies[i],{icon:fv('f-icon'),name:fv('f-name'),meta:fv('f-meta'),url:fv('f-url')||'#'});
+    saveData();renderPolicies();closeModal();
+  },()=>{delPolicy(i);closeModal();});
+}
+function delPolicy(i){if(!confirm('Remover documento?'))return;DATA.policies.splice(i,1);saveData();renderPolicies();}
+
+// ─────────────────────────────────────────────
+// ORGANOGRAMA
+// ─────────────────────────────────────────────
+function loadOrg(input){
+  const file=input.files[0];if(!file)return;
+  const url=URL.createObjectURL(file);
+  const c=document.getElementById('org-container');
+  c.innerHTML=file.type==='application/pdf'
+    ?`<iframe src="${url}" style="width:100%;height:240px;border:none;border-radius:10px"></iframe>`
+    :`<img src="${url}" style="width:100%;border-radius:10px;cursor:pointer" onclick="document.getElementById('org-upload').click()" alt="Organograma"/>`;
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function openUrl(u){if(u&&u!=='#')window.open(u,'_blank');}
+function goTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ─────────────────────────────────────────────
+// DATE / TIME
+// ─────────────────────────────────────────────
+function updateDate(){
+  const n=new Date();
+  const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const days=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const d=document.getElementById('hero-date');
+  if(d)d.textContent=`${days[n.getDay()]}, ${n.getDate()} de ${months[n.getMonth()]} de ${n.getFullYear()} · ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+
+// ─────────────────────────────────────────────
+// SEARCH
+// ─────────────────────────────────────────────
+function doSearch(q){
+  q=q.toLowerCase().trim();
+  document.querySelectorAll('.post-item,.post-pinned,.sub-area-card,.sistema-item,.politica-item').forEach(el=>{
+    el.style.display=(!q||el.textContent.toLowerCase().includes(q))?'':'none';
+  });
+}
+
+// ─────────────────────────────────────────────
+// NAV SCROLL HIGHLIGHT
+// ─────────────────────────────────────────────
+const NAV_SECTIONS=['inicio','comunicados','departamentos','sistemas','vagas','recursos'];
+const NAV_LABELS={inicio:'início',comunicados:'comunicados',departamentos:'departamentos',sistemas:'sistemas',vagas:'vagas',recursos:'recursos'};
+window.addEventListener('scroll',()=>{
+  let cur='inicio';
+  NAV_SECTIONS.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<120)cur=id;});
+  document.querySelectorAll('.nav-link').forEach(l=>{l.classList.toggle('active',l.textContent.toLowerCase().includes(NAV_LABELS[cur]));});
+},{passive:true});
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+initData();
+renderAll();
+updateDate();
+setInterval(updateDate,30000);
+</script>
+</body>
+</html>
